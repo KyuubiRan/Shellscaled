@@ -116,4 +116,11 @@ On a Pixel running KernelSU Next:
 - With a changed `tailscaled`, the tailnet is lost for about 8 s, mostly control and DERP reconnection.
 - When the takeover fails, the old daemon keeps serving.
 
-Not yet tested: Magisk, APatch, and a reboot after a live update. Real root-manager installation and reboot coverage remain separate from the isolated emulator fault regressions above.
+On `Medium_Phone` with KernelSU 3.3.1 (32680), ARM64 and 4 KiB pages, installing
+the local 1.106.4-r0 ZIP over 1.104.2-r9 completed a live handover and returned
+the daemon to `Running` before a reboot. After a fresh reboot, the service started
+automatically with the original account and saved preferences. Installed payload
+hashes matched the ZIP, and the staged update, update flag and old module tree
+were absent. SELinux remained enforcing.
+
+Magisk and APatch live installation and reboot behaviour still need validation.
