@@ -1,5 +1,24 @@
 # 验证记录
 
+## 2026-12-07 Tailscale 1.106.4
+
+在两个仓库的 `dev` 合入官方 `v1.106.4`，源码保留上游提交
+`495fc46e0376ace00c2c941cafd9d43a7be01e73` 的历史。
+适配上游用户组查询的导入变化与 Taildrop 文件系统后端的指针类型，
+并在 Android 上启用上游文件系统边界测试。Go 1.27.4 与已安装的
+Android NDK 完成 ARM64 CGO / PIE 模块构建。
+
+运行目标为通过 guard 校验的 `Medium_Phone`（ARM64、4 KiB），SELinux 为
+`Enforcing`。18 个测试程序共 241 项顶层测试通过，包括传统和混合后量子
+WireGuard 握手、双节点内存夹具、TUN 多队列与取消、UDP 错误重试及重绑定、
+Taildrop 的 24 项测试、状态通知及 helper 的 107 项测试。
+netlink 规则与端口匹配测试在独立 network namespace 执行，共享存储测试使用
+专用合成目录。默认跳过的 helper 测试已分别启用并通过。
+模拟器中的临时测试程序与目录在验证后清理。
+
+本轮覆盖交叉编译、包内回归和二进制版本验证。
+真实 Tailnet 连通、实装升级和重启持久性仍待验收。
+
 ## 2026-11-02 APatch 命令入口适配
 
 在 `Medium_Phone`（`emulator-5580`，ARM64）通过 guard 执行隔离夹具，

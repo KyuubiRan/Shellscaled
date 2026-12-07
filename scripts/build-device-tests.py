@@ -20,9 +20,11 @@ if not args.web_only:
         ("./derp/derphttp", "derphttp.test"),
         ("crypto/tls", "tls.test"),
         ("./control/controlhttp", "controlhttp.test"),
+        ("./cmd/tailscale/cli", "cli.test"),
         ("./feature/taildrop", "taildrop.test"),
         ("./net/neterror", "neterror.test"),
         ("./wgengine/magicsock", "magicsock.test"),
+        ("./net/tstun", "tstun.test"),
         ("./wgengine/netstack", "netstack.test"),
         ("./hostinfo", "hostinfo.test"),
         ("./ipn", "ipn.test"),
@@ -30,6 +32,6 @@ if not args.web_only:
         ("./ipn/localapi", "localapi.test"),
         ("github.com/tailscale/wireguard-go/device", "wireguard-device.test"),
     ]:
-        subprocess.run([os.environ.get("SHELLSCALED_GO", "go"), "test", "-c", "-tags=ts_omit_ssh,ts_omit_clientupdate,ts_omit_linuxdnsfight", "-o", str(out / name), package], cwd=SOURCE, env=env, check=True)
+        subprocess.run([os.environ.get("SHELLSCALED_GO", "go"), "test", "-c", "-tags=ts_omit_ssh,ts_omit_clientupdate,ts_omit_linuxdnsfight,ts_omit_systray", "-o", str(out / name), package], cwd=SOURCE, env=env, check=True)
 subprocess.run([os.environ.get("SHELLSCALED_GO", "go"), "test", "-c", "-o", str(out / "web-control.test"), "."], cwd=ROOT / "helper", env=env, check=True)
 print("Cross-compiled. Run these tests on the verified emulator; do not execute them on the host.")

@@ -1,8 +1,8 @@
 {
-  "tailscaleVersion": "1.104.7",
+  "tailscaleVersion": "1.106.4",
   "moduleRevision": 0,
-  "versionCode": 110400700,
-  "sourceCommit": "f86da53d2b627f8f7a74d676162a61829ab7ca8b",
+  "versionCode": 110600400,
+  "sourceCommit": "f27c072bf0ee7d67528b5774e988ec6591cf6a46",
   "cliReleaseTag": "",
   "releaseChannel": "prerelease",
   "pending": false
