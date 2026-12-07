@@ -5,5 +5,5 @@
   "sourceCommit": "209a9441badd16394dcef97dbfca6bfdab195838",
   "cliReleaseTag": "android-v1.106.4-r14",
   "releaseChannel": "stable",
-  "pending": true
+  "pending": false
 }
