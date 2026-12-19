@@ -7,7 +7,7 @@ then the parent reference. Preserve the owner's configured Git identity/signing.
 ## Source ancestry and updates
 
 The official GitHub fork retains the real Tailscale history through
-`v1.106.4` (`495fc46e0376ace00c2c941cafd9d43a7be01e73`). The Android changes
+`v1.106.7` (`d2641f8fb86254fe12d145ff57e6846603ef0257`). The Android changes
 are separate commits alongside that release, rather than a disconnected
 snapshot. The original 1.104.2 source is retained by the existing module tags so
 previous releases remain reproducible.
