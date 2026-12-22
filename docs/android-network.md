@@ -34,6 +34,22 @@ Android 移植将自有 mask 放在 `0x1e000000`，tailscaled 外层传输 socke
 
 请求文件使用原子 JSON 记录 `enabled` 和随机 `generation`，包括关闭请求；不存在时默认为关闭，旧的空文件或 `1` 标记仍解释为开启。代理状态中的 `enabled` 和内部代次仅在所有受控地址族的规则操作成功后确认，区别于 status 顶层表示用户选择的 `magicDNSEnabled`。未确认的代次标为 `pending`，清理失败时增加 `applyFailed` 并重试；界面即使开关已经关闭也显示这些状态。RPC 写请求与代理应用规则共用专用 flock，获取最多等待 2 秒并响应 context 取消。LocalAPI / DoH 探测不持锁，代理应用前在锁内重新核对代次，过期计划不会重新安装规则；只有代理操作链内容，RPC 不另行执行 iptables。
 
+### 测试解析
+
+在设置中打开「MagicDNS 分流解析」，连接并等待规则生效后，点击「测试解析」。
+检查仅由点击触发，刷新状态和切换语言都不会发起查询。无需提供域名或连接其他节点。
+
+固定 RPC `magicdns-check` 只接受动作和语言。helper 从 LocalAPI `status?peers=false`
+获取本机完整域名、当前 tailnet 后缀和本机地址。先验证名称属于该后缀，再通过
+`dns-query` 核对 Tailscale 的回答，最后通过 Android 系统解析器查询同一完整域名。
+双栈时检查 A 记录，只有 IPv6 地址时检查 AAAA 记录。两次解析都必须返回本机对应地址。
+检查最多等待 8 秒，期间开关请求代次变化或代理状态失效会废弃结果。
+WebUI 仅接收结果代码，不记录查询名、地址或原始错误。
+
+系统解析会遵循当前 DNS 设置。分流失效时，本机域名可能交给系统选择的 DNS 服务。
+缓存或 hosts 也能提供正确的结果。测试通过仅说明本次系统解析正确，无法确认应答来源，
+也无法验证浏览器独立 DNS、其他节点在线状态或服务端口可达性。
+
 ### MagicDNS 机制
 
 代理不读取 Android 的 DNS 服务器配置：本移植中 LocalAPI `dns-osconfig` 始终返回 500（Android 的 OS DNS 管理器不支持读取基础配置），Android 8 起也没有 `net.dns*` 属性。代理逐个查询取回它被 REDIRECT 之前的目的地址（见下文“原目的地址转发”）。

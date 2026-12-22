@@ -54,7 +54,7 @@ APatch 适配处于实验阶段，请使用包含该适配的预发布版本；A
 
 设置中的「网络角色」可通过开关启用或停用出口节点，开启后选择节点即自动应用。也可发布本机为出口节点或输入 CIDR 子网路由。发布后需在 Tailscale 控制台批准；Android 转发、NAT 与 SELinux 的实际可用性需要单独验证。
 
-「MagicDNS 分流解析」开关（默认关闭）在不接管系统 DNS 的情况下解析 tailnet 名称，行为与限制见 [Android 网络说明](docs/android-network.md)。
+在「设置」的「网络角色」中开启「MagicDNS 分流解析」（默认关闭）。连接后点击「测试解析」，即可检查 Android 和 Tailscale 能否将本机完整域名解析到正确地址，无需其他设备在线。使用独立 DNS 的浏览器可能得到不同结果，详见 [Android 网络说明](docs/android-network.md)。
 
 独立的「Taildrop」页面默认保存到外部存储的 `Download/Taildrop`。可浏览主外部存储下的普通目录，点击「选择此目录」即保存，浏览时不会自动刷新。服务运行时自动接收文件，也可手动立即接收；应用私有目录受到保护。接收流程见 [Taildrop 说明](docs/taildrop.md)；模块免重启更新的机制见 [即时更新说明](docs/hot-update.md)。
 

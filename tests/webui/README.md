@@ -112,6 +112,11 @@ pending/successful changes and an older daemon that saves the preference but
 cannot apply it. None of these tests installs routes, changes firewall rules,
 accesses a real account or claims packet delivery.
 
+The MagicDNS check uses a synthetic, parameter-free RPC. The fixture verifies
+that checks require a click and an applied switch, duplicate clicks are blocked,
+results stay local and translate without another lookup, and late replies or
+stale status cannot restore an old result. The fixture never resolves a name.
+
 Taildrop cases use an in-memory directory tree, saved path and waiting-file flag
 on its own tab. The saved path is read-only and choosing the current directory
 saves it immediately through a strict path-only RPC. Held saves show the choose

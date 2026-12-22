@@ -172,6 +172,11 @@
               <span class="switch"><input id="magicdns-enabled" type="checkbox" role="switch" data-requires-bridge disabled><span class="switch-track" aria-hidden="true"></span></span>
             </label>
             <p class="local-message" id="magicdns-status" role="status" aria-live="polite" hidden></p>
+            <button class="button secondary compact" id="magicdns-check" type="button" aria-describedby="magicdns-result" data-requires-bridge hidden disabled>
+              <span class="button-spinner" aria-hidden="true"></span>
+              <span id="magicdns-check-label" data-i18n="network.dnsCheck"></span>
+            </button>
+            <p class="local-message" id="magicdns-result" role="status" aria-live="polite" hidden></p>
             <label class="field-label network-routes-label" for="advertise-routes" data-i18n="network.routes"></label>
             <input id="advertise-routes" type="text" data-i18n-placeholder="network.routesPlaceholder" data-requires-bridge disabled spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="advertise-routes-error">
             <p class="local-message" id="advertise-routes-error" data-kind="error" hidden></p>

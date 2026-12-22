@@ -154,11 +154,27 @@ func (p *magicDNSProxy) logOnce(key, msg string) {
 	}
 }
 
+type magicDNSDomain struct {
+	MagicDNSSuffix string
+	CurrentTailnet *struct{ MagicDNSSuffix string }
+}
+
+func (d magicDNSDomain) suffix() string {
+	suffix := d.MagicDNSSuffix
+	if d.CurrentTailnet != nil && d.CurrentTailnet.MagicDNSSuffix != "" {
+		suffix = d.CurrentTailnet.MagicDNSSuffix
+	}
+	suffix = normalizeDNSName(suffix)
+	if !validDNSName(suffix) {
+		return ""
+	}
+	return suffix
+}
+
 func (p *magicDNSProxy) refresh(ctx context.Context) {
 	var st struct {
+		magicDNSDomain
 		BackendState   string
-		MagicDNSSuffix string
-		CurrentTailnet *struct{ MagicDNSSuffix string }
 		ExitNodeStatus *struct{ ID string }
 	}
 	mode, suffix, exitNode := "off", "", false
@@ -175,14 +191,7 @@ func (p *magicDNSProxy) refresh(ctx context.Context) {
 	// Unknown while LocalAPI fails.
 	routing, routingKnown := exitRouting{}, p.daemon != ""
 	if st.BackendState == "Running" {
-		suffix = st.MagicDNSSuffix
-		if st.CurrentTailnet != nil && st.CurrentTailnet.MagicDNSSuffix != "" {
-			suffix = st.CurrentTailnet.MagicDNSSuffix
-		}
-		suffix = normalizeDNSName(suffix)
-		if !validDNSName(suffix) {
-			suffix = ""
-		}
+		suffix = st.suffix()
 		// dns-config returns the control-plane config whatever accept-dns is;
 		// tailscaled applies split-DNS Routes only with accept-dns on.
 		var prefs struct {
@@ -695,7 +704,7 @@ func (p *magicDNSProxy) answer(ctx context.Context, pkt []byte, client netip.Add
 		if !known {
 			return reply(pkt, end, 0)
 		}
-		resp, err = p.queryLocal(ctx, name, typeName)
+		resp, err = p.backend.queryLocal(ctx, name, typeName)
 		if err == nil && magic && (resp[3]&0x0f == 2 || resp[3]&0x0f == 5) {
 			resp[3] = resp[3]&0xf0 | 3
 		}
@@ -734,11 +743,11 @@ func (p *magicDNSProxy) answer(ctx context.Context, pkt []byte, client netip.Add
 	return resp
 }
 
-func (p *magicDNSProxy) queryLocal(ctx context.Context, name, typeName string) ([]byte, error) {
+func (b *backend) queryLocal(ctx context.Context, name, typeName string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	var res struct{ Bytes []byte }
-	if err := p.backend.api(ctx, "GET", "dns-query?name="+url.QueryEscape(name+".")+"&type="+typeName, nil, &res); err != nil {
+	if err := b.api(ctx, "GET", "dns-query?name="+url.QueryEscape(name+".")+"&type="+typeName, nil, &res); err != nil {
 		return nil, err
 	}
 	if len(res.Bytes) < 12 {

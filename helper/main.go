@@ -229,6 +229,7 @@ type response struct {
 	Binary                       *binaryStatus       `json:"binary,omitempty"`
 	UpdateChannel                string              `json:"updateChannel,omitempty"`
 	MagicDNS                     *magicDNSState      `json:"magicDNS,omitempty"`
+	MagicDNSCheck                string              `json:"magicDNSCheck,omitempty"`
 	TaildropPath                 string              `json:"taildropPath,omitempty"`
 	TaildropReceived             bool                `json:"taildropReceived,omitempty"`
 	TaildropDirectories          []taildropDirectory `json:"taildropDirectories,omitempty"`
@@ -1599,6 +1600,7 @@ func decodeRequest(encoded string) (request, error) {
 		"exit-node-ipv6": {"action": true, "locale": true, "exitNodeIPv6": true},
 		"advertise":      {"action": true, "locale": true, "advertiseRoutes": true, "advertiseExitNode": true},
 		"magicdns":       {"action": true, "locale": true, "magicDNSEnabled": true},
+		"magicdns-check": {"action": true, "locale": true},
 		"taildrop-list":  {"action": true, "locale": true, "path": true}, "taildrop-path": {"action": true, "locale": true, "path": true}, "taildrop-receive": {"action": true, "locale": true, "path": true},
 	}
 	if fields, ok := allowedFields[r.Action]; ok {
@@ -1618,7 +1620,7 @@ func decodeRequest(encoded string) (request, error) {
 		if r.Channel != "stable" && r.Channel != "preview" {
 			return r, errors.New("不支持此更新频道")
 		}
-	case "about", "login", "binary-check", "binary-update":
+	case "about", "login", "binary-check", "binary-update", "magicdns-check":
 		// These operations have no caller-selectable URL, path, version, or
 		// command, including otherwise-known fields with empty/null values.
 		for key := range inputFields {
@@ -1831,6 +1833,8 @@ func main() {
 				r = b.setAdvertisement(ctx, req.AdvertiseExitNode, req.AdvertiseRoutes)
 			case "magicdns":
 				r = b.setMagicDNS(ctx, *req.MagicDNSEnabled)
+			case "magicdns-check":
+				r = response{OK: true, MagicDNSCheck: b.checkMagicDNS(ctx, net.DefaultResolver.LookupNetIP)}
 			case "taildrop-path":
 				r = b.taildropPath(ctx, req.Path)
 			case "taildrop-list":

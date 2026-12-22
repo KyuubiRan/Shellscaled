@@ -44,6 +44,7 @@
     exitNodeEnabled: $("exit-node-enabled"), exitNodePicker: $("exit-node-picker"),
     advertiseRoutes: $("advertise-routes"), advertiseExitNode: $("advertise-exit-node"), advertiseSave: $("advertise-save"),
     networkMessage: $("network-message"), exitNodeSummary: $("exit-node-summary"), exitNodeIpv6: $("exit-node-ipv6"), exitNodeIpv6Takeover: $("exit-node-ipv6-takeover"), magicDNSStatus: $("magicdns-status"), magicDNSEnabled: $("magicdns-enabled"),
+    dnsCheck: $("magicdns-check"), dnsCheckLabel: $("magicdns-check-label"), dnsResult: $("magicdns-result"),
     advertiseRoutesError: $("advertise-routes-error"), advertiseMessage: $("advertise-message"),
     advertiseExitDescription: $("advertise-exit-description"),
     taildropPath: $("taildrop-path"), taildropReceive: $("taildrop-receive"),
@@ -65,7 +66,7 @@
     loginError: null, loginOpened: false, loginRequestVersion: 0,
     binary: null, binaryFeedback: "", binaryError: null, binaryErrorKind: "", binaryRequestVersion: 0, queuedBinaryAction: "", queuedBinaryContext: null,
     updateChannel: null, binaryChannelPending: null,
-    networkFeedback: "", networkError: null, advertiseFeedback: "", advertiseError: null,
+    networkFeedback: "", networkError: null, advertiseFeedback: "", advertiseError: null, dnsResult: "",
     networkDraft: { exitNode: null, routes: null, advertiseExitNode: null },
     networkRequestVersion: 0, exitNodeEnabledDraft: null, exitIpv6Pending: null, magicDNSPending: null,
     exitNodes: null, exitNodesLoading: false, exitNodesError: null, exitNodesRequestVersion: 0,
@@ -82,7 +83,7 @@
   const feedbackTimers = new Map();
   const feedbackDefaults = {
     notice: null, networkFeedback: "", advertiseFeedback: "", taildropFeedback: "",
-    binaryFeedback: "", loginOpened: false,
+    binaryFeedback: "", loginOpened: false, dnsResult: "",
   };
 
   function feedbackContext(tab = state.activeTab) {
@@ -653,6 +654,17 @@
     const dnsOffLine = !dnsOn && !stale && state.status && state.status.exitNodeConfigured === true ? t("network.dnsOffExit") : "";
     const showApplyState = dnsOn || stale || pending || applyFailed;
     setLocalMessage(ui.magicDNSStatus, !running ? "" : showApplyState ? t(dnsLine[0], { suffix }) + dnsHint : dnsOffLine, showApplyState ? dnsLine[1] : "warning");
+    const checking = state.busyAction === "magicdns-check";
+    const ready = running && dnsOn && state.freshness === "updated" && !pending && !applyFailed &&
+      mode !== "off" && dns.enabled === true && dns.rules === true;
+    ui.dnsCheck.hidden = !dnsOn || !running;
+    ui.dnsCheck.disabled = !ready || !state.available || !state.pageActive || state.busy;
+    ui.dnsCheck.classList.toggle("is-working", checking);
+    ui.dnsCheck.setAttribute("aria-busy", String(checking));
+    ui.dnsCheckLabel.textContent = t(checking ? "network.dnsChecking" : "network.dnsCheck");
+    if (!ready) clearFeedback("dnsResult");
+    setLocalMessage(ui.dnsResult, state.dnsResult ? t("network.dnsCheck." + state.dnsResult) : "",
+      state.dnsResult === "passed" ? "success" : "warning");
 
     const text = state.networkError ? t("network.failed") + " " + viewText(state.networkError) :
       state.busyAction === "exit-node" ? t("network.applying") :
@@ -693,6 +705,28 @@
 
   function magicDNSOn() {
     return state.magicDNSPending !== null ? state.magicDNSPending : Boolean(state.status && state.status.magicDNSEnabled === true);
+  }
+
+  async function checkMagicDNS() {
+    if (state.activeTab !== "settings" || ui.dnsCheck.disabled || ui.dnsCheck.hidden || state.busy) return;
+    const feedback = feedbackContext("settings");
+    clearFeedback("dnsResult");
+    state.busy = true;
+    state.busyAction = "magicdns-check";
+    updateControls();
+    try {
+      const result = requireSuccess(await rpc({ action: "magicdns-check" })).magicDNSCheck;
+      if (!["passed", "inactive", "unavailable", "internal", "system", "mismatch", "timeout"].includes(result)) {
+        throw new UIError("error.response");
+      }
+      if (feedback.epoch !== feedbackEpoch) return;
+      state.dnsResult = result;
+      if (result === "inactive") state.refreshAfterBusy = true;
+    } catch (_) {
+      if (feedback.epoch === feedbackEpoch) state.dnsResult = "failed";
+    } finally {
+      finishBusy();
+    }
   }
 
   async function applyMagicDNS(enabled) {
@@ -1430,6 +1464,10 @@
   function renderStatus(result) {
     if (!state.pageActive) return;
     if (typeof result.state !== "string" || typeof result.daemonRunning !== "boolean") throw new UIError("error.status");
+    if (state.dnsResult && (result.exitNodeTarget !== state.status?.exitNodeTarget ||
+        result.magicDNS?.mode !== state.status?.magicDNS?.mode ||
+        result.magicDNS?.privateDns !== state.status?.magicDNS?.privateDns ||
+        JSON.stringify(result.ips) !== JSON.stringify(state.status?.ips))) clearFeedback("dnsResult");
     state.status = result;
     if (result.state !== "NeedsLogin") {
       state.loginError = null;
@@ -1728,6 +1766,7 @@
   ui.advertiseSave.addEventListener("click", saveAdvertisement);
   ui.exitNodeIpv6Takeover.addEventListener("change", () => applyExitIpv6(ui.exitNodeIpv6Takeover.checked));
   ui.magicDNSEnabled.addEventListener("change", () => applyMagicDNS(ui.magicDNSEnabled.checked));
+  ui.dnsCheck.addEventListener("click", checkMagicDNS);
   ui.exitNodeSelect.addEventListener("change", () => {
     const selected = ui.exitNodeSelect.selectedOptions[0];
     if (ui.exitNodeSelect.disabled || !ui.exitNodeEnabled.checked || !selected || selected.disabled ||

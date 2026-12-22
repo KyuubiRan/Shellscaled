@@ -55,7 +55,7 @@ Use the module action button in your manager to connect or disconnect. KernelSU 
 
 **Network roles** lets you select, switch or stop using an exit node, advertise this device as an exit node, and advertise CIDR subnet routes. Advertisements require approval in the Tailscale console. Android forwarding, NAT and SELinux behavior require separate validation.
 
-The **MagicDNS split resolver** switch (off by default) resolves tailnet names without taking over system DNS. See [Android networking](docs/android-network.md) for its behavior and limitations.
+Under **Settings → Network roles**, enable **MagicDNS split resolver** (off by default). Once connected, tap **Test resolution** to check whether both Android and Tailscale resolve this device’s full name to its address. No other device needs to be online. Browsers with their own DNS may get different results. See [Android networking](docs/android-network.md) for details.
 
 
 **Receive files** defaults to `Download/Taildrop` in shared storage. Browse ordinary directories in primary shared storage, save your choice, and receive pending files. App-private directories are protected. See [Taildrop](docs/taildrop.md) for the receive workflow. See [Live update](docs/hot-update.md) for how module updates apply without a reboot.

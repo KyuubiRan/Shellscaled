@@ -51,6 +51,7 @@ public final class MainActivity extends Activity {
     private boolean magicDNS;
     private boolean magicDNSApplied;
     private String magicDNSMode = "normal";
+    private String magicDNSCheck = "passed";
     private boolean nextSettingsFails;
     private boolean nextSettingsResponseFails;
     private boolean holdNextSettings;
@@ -348,7 +349,7 @@ public final class MainActivity extends Activity {
                 }
                 synchronized (guard) {
                     String action = request.getString("action");
-                    if (Arrays.asList("devices", "exit-nodes", "console", "about", "login", "binary-check", "binary-update").contains(action) && request.length() != 2) {
+                    if (Arrays.asList("devices", "exit-nodes", "console", "about", "login", "binary-check", "binary-update", "magicdns-check").contains(action) && request.length() != 2) {
                         throw new JSONException("extra-fields");
                     }
                     if ("binary-channel".equals(action) && (request.length() != 3 ||
@@ -538,6 +539,13 @@ public final class MainActivity extends Activity {
                                             "tailscale version".equals(request.optString("command")) ? "1.104.2\n" : "");
                             reply(callback, result);
                             return;
+                        case "magicdns-check":
+                            JSONObject check = new JSONObject().put("ok", true).put("magicDNSCheck", magicDNSCheck);
+                            if (holdNextNetwork) {
+                                holdNextNetwork = false;
+                                networkReply = () -> reply(callback, check);
+                            } else reply(callback, check);
+                            return;
                         case "magicdns":
                             if (request.length() != 3 || !(request.get("magicDNSEnabled") instanceof Boolean)) throw new JSONException("magicdns");
                             magicDNS = request.getBoolean("magicDNSEnabled");
@@ -639,6 +647,9 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void setStatusMode(String value) {
             if (!Arrays.asList("normal", "error", "stopped", "service-error", "invalid-settings").contains(value)) return;
             synchronized (guard) { statusMode = value; }
+        }
+        @JavascriptInterface public void setMagicDNSCheck(String value) {
+            synchronized (guard) { magicDNSCheck = value; }
         }
         @JavascriptInterface public void setMagicDNSMode(String value) {
             if (!Arrays.asList("normal", "pending", "failed", "applied").contains(value)) return;

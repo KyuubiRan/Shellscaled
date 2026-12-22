@@ -411,6 +411,80 @@
       }
     });
 
+    await test("magicdns-check-is-explicit-local-and-follows-current-settings", async () => {
+      const originalLocale = $("language").value;
+      const button = $("magicdns-check"), result = $("magicdns-result");
+      const checks = () => networkRequests("magicdns-check");
+      const before = checks().length;
+      try {
+        await idle();
+        click("tab-settings");
+        assert(button.hidden && button.disabled && result.hidden);
+        click("magicdns-enabled");
+        await idle();
+        fixture.setMagicDNSMode("pending");
+        await refresh();
+        assert(!button.hidden && button.disabled && checks().length === before);
+        fixture.setMagicDNSMode("applied");
+        await refresh();
+        assert(!button.disabled && result.hidden && checks().length === before);
+        fixture.holdNextNetwork();
+        click("magicdns-check");
+        await until(() => checks().length === before + 1);
+        assert(button.disabled && button.getAttribute("aria-busy") === "true" && $("magicdns-enabled").disabled);
+        assert(Object.keys(checks().at(-1)).sort().join(",") === "action,locale");
+        button.click();
+        fixture.releaseNetwork();
+        await idle();
+        assert(checks().length === before + 1 && !result.hidden && result.dataset.kind === "success");
+        for (const locale of locales) {
+          await language(locale);
+          assert(result.textContent === ShellscaledI18n.t("network.dnsCheck.passed"));
+          assert(button.textContent.trim() === ShellscaledI18n.t("network.dnsCheck"));
+        }
+        assert(checks().length === before + 1);
+        for (const code of ["system", "internal", "unavailable", "timeout", "mismatch", "unexpected"]) {
+          fixture.setMagicDNSCheck(code);
+          click("magicdns-check");
+          await idle();
+          const key = code === "unexpected" ? "failed" : code;
+          assert(!result.hidden && result.textContent === ShellscaledI18n.t("network.dnsCheck." + key));
+          assert(result.dataset.kind === "warning" && backend().magicDNSEnabled);
+        }
+        fixture.setMagicDNSCheck("passed");
+        fixture.holdNextNetwork();
+        const held = checks().length;
+        click("magicdns-check");
+        await until(() => checks().length === held + 1);
+        click("tab-overview");
+        click("tab-settings");
+        fixture.releaseNetwork();
+        await idle();
+        assert(result.hidden && !button.disabled, "old-dns-check-ignored");
+        click("magicdns-check");
+        await idle();
+        assert(!result.hidden);
+        fixture.setStatusMode("error");
+        await refresh();
+        assert(result.hidden && button.disabled, "stale-dns-result-cleared");
+        fixture.setStatusMode("normal");
+        await refresh();
+        assert(result.hidden && !button.disabled);
+        click("magicdns-enabled");
+        await idle();
+        assert(result.hidden && button.hidden && !backend().magicDNSEnabled);
+      } finally {
+        fixture.releaseNetwork();
+        fixture.setStatusMode("normal");
+        fixture.setMagicDNSCheck("passed");
+        fixture.setMagicDNSMode("normal");
+        await idle();
+        if ($("magicdns-enabled").checked) click("magicdns-enabled");
+        await language(originalLocale);
+        click("tab-overview");
+      }
+    });
+
     await networkTest("exit-node-switch-opens-without-selecting-and-rejects-invalid", async () => {
       await networkSetup();
       const toggle = $("exit-node-enabled");
