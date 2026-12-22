@@ -60,6 +60,15 @@ Configure `SHELLSCALED_SYNC_KEY` in the CLI repository and `RELEASE_AUTHOR_NAME`
 `RELEASE_AUTHOR_EMAIL` in both repositories. Never export a personal token or
 signing key for this integration.
 
+For an upstream preview, push the tested CLI commit to `origin/dev` first.
+If the module also has local changes for that version, push them to its
+`origin/dev` with `[skip ci]` on the tip before the CLI job reaches module
+sync. This lets the sync commit trigger packaging once the new CLI assets are
+available. A local build alone leaves the public preview channel unchanged.
+Check both published Pre-releases and confirm that the module's
+`cliReleaseTag` and `sourceCommit` match the new CLI release. Fast-forward
+the local module branch to include the workflow's metadata commits.
+
 The module workflow verifies the fixed CLI release's GitHub digests, manifest,
 ZIP, core binary and Android ELF before using `--package-only`. It builds the
 native helper, commits the source pointer/version metadata with its own token,
