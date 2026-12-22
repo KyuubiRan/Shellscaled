@@ -123,4 +123,10 @@ automatically with the original account and saved preferences. Installed payload
 hashes matched the ZIP, and the staged update, update flag and old module tree
 were absent. SELinux remained enforcing.
 
+The same KernelSU emulator also upgraded from 1.104.2-r9 to the local
+1.106.7-r0 preview without a reboot. The new daemon reached `Running` before
+reboot and restarted automatically afterward. Both checks matched all 22
+persistent payload files against the ZIP and confirmed the original account,
+preferences, language and update channel. Boot cleanup removed the old tree.
+
 Magisk and APatch live installation and reboot behaviour still need validation.

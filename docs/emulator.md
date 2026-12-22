@@ -82,19 +82,20 @@ python3 scripts/test-webui.py --manager ksu
 Taildrop 的接收、恢复、文件校验及并发测试。已有 Go 版本不足时，通过
 `SHELLSCALED_GO` 指向满足 `tailscale/go.mod` 的已安装工具链。
 
-该脚本也交叉编译 Tailscale v1.106.4、Go 1.27.4 和已有 Android 补丁的回归测试，运行目标为 `Medium_Phone`。
+该脚本也交叉编译 Tailscale v1.106.7、Go 1.27.4 和已有 Android 补丁的回归测试，运行目标为 `Medium_Phone`。
 
 | 程序 | `-test.run` | 范围 |
 | --- | --- | --- |
 | `tls.test` | `^TestSupportedSignatureAlgorithms(Cert\|MLDSAGating)$` | ClientHello 的证书签名算法列表及不同 TLS 版本下的 ML-DSA 通告 |
-| `controlhttp.test` | `^TestControlHTTP$` | 本地控制连接的直连、代理和 HTTPS 回退 |
+| `controlhttp.test` | `^Test(ControlHTTP\|DialPreferenceOrder)$` | 控制连接的拨号优先级、代理和回退 |
 | `cli.test` | `^TestProtocolLabel$` | 状态命令的传统 WireGuard、hybrid-pq 和未知协议标签 |
 | `neterror.test` | 不过滤 | UDP 错误分类，包括 Android 的 EPERM 语义 |
+| `router.test` | `^TestSet(KeepsServiceAddrs\|OrphanScanAfterDown)$` | 保留服务地址、重新连接后清理过期地址 |
 | `magicsock.test` | `^Test(ReceiveFunc.*\|ReceiveNamesClosed\|RebindingUDPConnCloseErrors\|ShouldRebind\|MaybeRebind.*)$` | UDP 读取重试、坏 socket 重绑定、健康状态和关闭时取消 |
 | `tstun.test` | 不过滤 | TUN 队列、注入、取消和关闭时的缓冲区回收 |
 | `netstack.test` | `^TestEnableRACKKnob$` | 默认关闭 RACK 与显式开关 |
 | `hostinfo.test` | `^TestEnvironWithoutSystemdServiceVars$` | 子进程环境变量过滤 |
-| `ipnlocal.test` | `^Test(ExitNodeIPv6Routes\|RouterConfigExitNodeIPv6\|PeerAPIDNSQueryLongName\|PeerAPIReplyToDNSQueriesAreObserved\|DNSConfigForNetmap)$` | 出口 IPv6 补丁、DNS 查询与配置 |
+| `ipnlocal.test` | `^Test(RouterConfigServiceAddrs\|PeerLastProtocol\|ExitNodeIPv6Routes\|RouterConfigExitNodeIPv6\|PeerAPIDNSQueryLongName\|PeerAPIReplyToDNSQueriesAreObserved\|DNSConfigForNetmap)$` | 服务地址、上次握手协议、出口 IPv6 和 DNS 配置 |
 | `ipn.test` | `^TestValidateNotifyWatchOpt$` | 状态通知订阅选项的校验 |
 | `ipnlocal.test` | `^TestWatchNotifications` | 慢速订阅者暂停、恢复与既有订阅行为 |
 | `ipnlocal.test` | `^Test(NotifyForSessionPeerWireGuardStateVisibility\|PeerWireGuardState.*)$` | 握手状态枚举、初始状态及后续通知 |
@@ -102,7 +103,7 @@ Taildrop 的接收、恢复、文件校验及并发测试。已有 Go 版本不�
 | `wireguard-device.test` | `^Test(NoiseHandshake\|Hybrid.*\|ScheduleHandshakeOnUserSend\|TwoDevicePing\|PriorityMessageOnEstablishment\|DuplicateHandshake.*\|SessionState.*\|PeerSessionInfo\|WithQueueStagedGlobalLimit\|StagedGlobalLimitAccounting)$` | 传统和混合后量子握手、会话状态、分队列传输及暂存缓冲区限制 |
 
 `taildrop.test` 包含文件系统根目录替换、符号链接边界、断点续传和重复传输的包内测试。
-Android 的原生文件系统后端使用上游的 `os.Root` 实现。模拟器测试执行这些文件校验和 PeerAPI 文件内容校验。
+Android 的原生文件系统后端使用上游的 `os.Root` 实现，仍拒绝指向其他目录的收件根符号链接。模拟器测试执行这些文件校验和 PeerAPI 文件内容校验。
 
 `TestNotifyWatchOptString` 需要目标设备上的 Go 命令和源码包加载环境，
 不属于上述模拟器过滤器；不为运行它而安装工具链或改在主机执行运行测试。

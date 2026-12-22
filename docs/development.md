@@ -7,7 +7,7 @@ then the parent reference. Preserve the owner's configured Git identity/signing.
 ## Source ancestry and updates
 
 The official GitHub fork retains the real Tailscale history through
-`v1.106.4` (`495fc46e0376ace00c2c941cafd9d43a7be01e73`). The Android changes
+`v1.106.7` (`d2641f8fb86254fe12d145ff57e6846603ef0257`). The Android changes
 are separate commits alongside that release, rather than a disconnected
 snapshot. The original 1.104.2 source is retained by the existing module tags so
 previous releases remain reproducible.
@@ -59,6 +59,15 @@ matching module branch and runs `scripts/ci-release.py sync`. It commits only
 Configure `SHELLSCALED_SYNC_KEY` in the CLI repository and `RELEASE_AUTHOR_NAME` /
 `RELEASE_AUTHOR_EMAIL` in both repositories. Never export a personal token or
 signing key for this integration.
+
+For an upstream preview, push the tested CLI commit to `origin/dev` first.
+If the module also has local changes for that version, push them to its
+`origin/dev` with `[skip ci]` on the tip before the CLI job reaches module
+sync. This lets the sync commit trigger packaging once the new CLI assets are
+available. A local build alone leaves the public preview channel unchanged.
+Check both published Pre-releases and confirm that the module's
+`cliReleaseTag` and `sourceCommit` match the new CLI release. Fast-forward
+the local module branch to include the workflow's metadata commits.
 
 The module workflow verifies the fixed CLI release's GitHub digests, manifest,
 ZIP, core binary and Android ELF before using `--package-only`. It builds the
